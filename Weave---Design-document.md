@@ -50,6 +50,7 @@ const chaincode = new Weave()
 
 export const logger = (stubHelper: StubHelper, args: string[], fcn: string, next: any) => {
    console.log("Executing function", fcn, "with args", args)
+   next()
 }
 
 
