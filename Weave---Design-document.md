@@ -39,15 +39,31 @@ export class CarService {
 
 import shim = require('fabric-shim');
 import { logger } from './logger';
+import { authorize } from './authorize';
 
 const chaincode = new Weave()
-   .use('Car', new CarService())
+   .use('Car', authorize({ role: "admin" }), new CarService())
    .use(logger)
 
 
 // logger.js
 
-export const logger = (stubHelper: StubHelper, args: string[], fcn: string, done: any) => {
+export const logger = (stubHelper: StubHelper, args: string[], fcn: string, next: any) => {
    console.log("Executing function", fcn, "with args", args)
+}
+
+
+// authorize.js
+
+export const authorize = (params: Object) => (stubHelper: StubHelper, args: string[], fcn: string, next: any) => {
+   const clientIdentity = stubHelper.getClientIdentity();
+   
+   Object.keys(params).each(key => {
+      if(!clientIdentity.assertAttributeValue(key, params[key])){
+         return next(new ChaincodeError('Unauthorized', 403))
+      }
+   })
+
+   return next()
 }
 ```
