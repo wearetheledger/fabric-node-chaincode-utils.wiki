@@ -68,3 +68,58 @@ export const authorize = (params: Object) => (stubHelper: StubHelper, args: stri
    return next()
 }
 ```
+
+## Modules
+
+```javascript
+// index.js
+
+import shim = require('fabric-shim');
+import { logger } from './logger';
+import { authorize } from './authorize';
+import { BasicGetSet } from './basicgetsetModule';
+
+const chaincode = new Weave()
+   .use('Car', authorize({ role: "admin" }), new CarService())
+   .addModule(new basicGetSet())
+   .use(logger)
+
+
+// basicgetsetModule.js
+
+import { Helpers, StubHelper } from '@theledger/fabric-chaincode-utils';
+
+export class BasicGetSet extends Module {
+
+   async get(stubHelper: StubHelper, args: string[]) {
+        await Helpers.checkArgs(args[0],  Yup.string().required());
+        
+        return stubHelper.getStateAsObject(args[0]);
+    }
+
+    async set(stubHelper: StubHelper, args: string[]) {
+        await Helpers.checkArgs(args[0],  Yup.string().required());
+        await Helpers.checkArgs(args[1],  Yup.string().required());
+
+        return stubHelper.putState(args[0], args[1]);
+    }
+
+}
+
+class Module {
+    private chaincode: Chaincode;
+
+    constructor(chaincode: Chaincode) {
+        this.chaincode = chaincode;
+
+        for (let name of Object.getOwnPropertyNames(Object.getPrototypeOf(this))) {
+            let method = this[name];
+            // Supposedly you'd like to skip constructor
+            if (!(method instanceof Function) || name.startsWith('__') || name === 'constructor') {
+                continue;
+            }
+
+            chaincode[name] = method;
+        }
+    }
+}
