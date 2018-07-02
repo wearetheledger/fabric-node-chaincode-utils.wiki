@@ -112,6 +112,12 @@ This will expose the ShimCrypto which is returned by fabric-shim-crypto required
 ```javascript
 stubHelper.getChaincodeCrypto();
 ```
+**Generating deterministic uuids**
+
+It is important for a blockchain applications to be deterministic. This means you can't use randoms and current dates. This is why we added a way to generate deterministic uuids based on a given key.
+```javascript
+stubHelper.generateUUID("CAR")
+```
 
 ### Examples
 
