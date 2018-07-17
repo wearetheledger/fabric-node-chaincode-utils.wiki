@@ -214,13 +214,22 @@ Collections can be passed as options in the following functions as the last argu
 
 ```javascript
 async createPrivateCar(stubHelper: StubHelper, args: string[]) {
+       
+       const verifiedArgs = await Helpers.checkArgs<any>(args[0], Yup.object()
+            .shape({
+                key: Yup.string().required(),
+                make: Yup.string().required(),
+                model: Yup.string().required(),
+                color: Yup.string().required(),
+                owner: Yup.string().required(),
+            }));
 
         let car = {
             docType: 'car',
-            make: 'volvo',
-            model: 'v40',
-            color: 'very dark',
-            owner: 'bob'
+            make: verifiedArgs.make,
+            model: verifiedArgs.model,
+            color: verifiedArgs.color,
+            owner: verifiedArgs.owner
         };
 
         await stubHelper.putState(verifiedArgs.key, car, {privateCollection: "testCollection"});
