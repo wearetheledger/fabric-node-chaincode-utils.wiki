@@ -237,7 +237,11 @@ async createPrivateCar(stubHelper: StubHelper, args: string[]) {
 ```
 ```javascript
 async getPrivateCar(stubHelper: StubHelper, args: string[]) {
-
+       
+       const verifiedArgs = await Helpers.checkArgs<any>(args[0], Yup.object()
+            .shape({
+                key: Yup.string().required(),
+            }));
         const car = await stubHelper.getStateAsObject(verifiedArgs.key, {privateCollection: "testCollection"});
 
         if (!car) {
