@@ -1,5 +1,5 @@
 ## Writing chaincode
-An example implementation of this chaincode is located at [examples/MyChaincode.ts](examples/MyChaincode.ts). A full chaincode project is located at [wearetheledger/fabric-network-boilerplate](https://github.com/wearetheledger/fabric-network-boilerplate).
+An example implementation of using this tool to write chaincode is located at [wearetheledger/fabric-network-boilerplate](https://github.com/wearetheledger/fabric-network-boilerplate/blob/master/chaincode/node/src/MyChaincode.ts).
 
 ### Chaincode [View definition](https://wearetheledger.github.io/fabric-node-chaincode-utils/classes/_chaincode_.chaincode.html)
 The Chaincode class is a base class containing handlers for the `Invoke()` and `Init()` function which are required by `fabric-shim`. The `Init()` function can be overwritten by just implementing it in your MyChaincode class, this function should be called `init` and will also be injected with the same arguments as your custom functions.
@@ -27,7 +27,7 @@ export class MyChaincode extends Chaincode {
                 key: Yup.string().required(),
             }));
 
-        const car = stubHelper.getStateAsObject(verifiedArgs.key); //get the car from chaincode state
+        const car = await stubHelper.getStateAsObject(verifiedArgs.key); //get the car from chaincode state
 
         if (!car) {
             throw new ChaincodeError('Car does not exist');
@@ -132,7 +132,7 @@ async queryCar(stubHelper: StubHelper, args: string[]): Promise<any> {
                 key: Yup.string().required(),
             }));
 
-        const car = stubHelper.getStateAsObject(verifiedArgs.key); //get the car from chaincode state
+        const car = await stubHelper.getStateAsObject(verifiedArgs.key); //get the car from chaincode state
 
         if (!car) {
             throw new ChaincodeError('Car does not exist');
@@ -148,7 +148,7 @@ Notice that we add the property 'docType' in the create method.
 ```javascript
 async queryAllCars(stubHelper: StubHelper, args: string[]): Promise<any> {
 
-        return await stubHelper.getQueryResultAsList(
+        return stubHelper.getQueryResultAsList(
             {selector:{ docType: 'car'}}
         ); 
 }
@@ -162,7 +162,7 @@ async queryAllCars(stubHelper: StubHelper, args: string[]): Promise<any> {
         const startKey = 'CAR0';
         const endKey = 'CAR999';
 
-        return await stubHelper.getStateByRangeAsList(startKey, endKey);
+        return stubHelper.getStateByRangeAsList(startKey, endKey);
 }
 ```
 **Creating**
@@ -206,6 +206,36 @@ async changeCarOwner(stubHelper: StubHelper, args: string[]) {
         car.owner = verifiedArgs.owner;
 
         await stubHelper.putState(verifiedArgs.key, car);
+}
+```
+**Using private data**
+
+Collections can be passed as options in the following functions as the last argument: `getQueryResultAsList`, `getStateByRangeAsList`, `deleteAllByQuery`, `putState`, `getStateAsObject`, `getStateAsString`, `getStateAsDate`, 
+
+```javascript
+async createPrivateCar(stubHelper: StubHelper, args: string[]) {
+
+        let car = {
+            docType: 'car',
+            make: 'volvo',
+            model: 'v40',
+            color: 'very dark',
+            owner: 'bob'
+        };
+
+        await stubHelper.putState(verifiedArgs.key, car, {privateCollection: "testCollection"});
+}
+```
+```javascript
+async getPrivateCar(stubHelper: StubHelper, args: string[]) {
+
+        const car = await stubHelper.getStateAsObject(verifiedArgs.key, {privateCollection: "testCollection"});
+
+        if (!car) {
+            throw new ChaincodeError('Car does not exist');
+        }
+
+        return car;
 }
 ```
 
